@@ -27,6 +27,7 @@
     <item type="id" name="nebula_tabs"/>
     <item type="id" name="nebula_tabs_scroll"/>
     <item type="id" name="nebula_hero"/>
+    <item type="id" name="action_nebula_more"/>
 
     <dimen name="nebula_pad">56dp</dimen>
     <dimen name="nebula_radius">12dp</dimen>

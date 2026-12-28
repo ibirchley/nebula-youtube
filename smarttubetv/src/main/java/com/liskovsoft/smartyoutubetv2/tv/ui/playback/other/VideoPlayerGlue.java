@@ -84,6 +84,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     private final PlaybackControlsRow.FastForwardAction mFastForwardAction;
     private final PlaybackControlsRow.RewindAction mRewindAction;
     private final Map<Integer, Action> mActions = new HashMap<>();
+    private boolean mNebula;
+    private Action mNebulaMore;
     private final OnActionClickedListener mActionListener;
     private final PlayerTweaksData mPlayerTweaksData;
     private final GeneralData mGeneralData;
@@ -96,6 +98,10 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         super(context, playerAdapter);
 
         mPlayerTweaksData = PlayerTweaksData.instance(getContext());
+        mNebula = com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(context);
+        mNebulaMore = new Action(R.id.action_nebula_more);
+        mNebulaMore.setIcon(ContextCompat.getDrawable(context, R.drawable.nebula_ic_more));
+        mNebulaMore.setLabel1("More");
         mGeneralData = GeneralData.instance(getContext());
 
         mActionListener = actionListener;
@@ -138,6 +144,16 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     @Override
     protected void onCreatePrimaryActions(ArrayObjectAdapter adapter) {
+        if (mNebula) {
+            // NEBULA: just what you need, like Nebula's player. Everything else is under More
+            super.onCreatePrimaryActions(adapter);
+            adapter.add(mSkipPreviousAction);
+            adapter.add(mSkipNextAction);
+            adapter.add(mActions.get(R.id.lb_control_closed_captioning));
+            adapter.add(mActions.get(R.id.lb_control_high_quality));
+            adapter.add(mNebulaMore);
+            return;
+        }
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
         // Will display as follows:
         // play/pause, previous, rewind, fast forward, next
@@ -199,6 +215,10 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     protected void onCreateSecondaryActions(ArrayObjectAdapter adapter) {
         // Does nothing
         super.onCreateSecondaryActions(adapter);
+
+        if (mNebula) {
+            return; // NEBULA: one row of buttons only
+        }
 
         // MAX: 7 items. But with custom modification it supports more.
         // Origin: {@link androidx.leanback.widget.ControlBarPresenter#MAX_CONTROLS}
@@ -384,6 +404,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             return false;
         }
 
+        if (action == mNebulaMore) {
+            showNebulaMore();
+            return true;
+        }
+
         if (checkShortActionDisabled(action)) {
             return true;
         }
@@ -515,6 +540,30 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
 
         return action;
+    }
+
+    /** NEBULA: the More menu: the player's other buttons as a list, most useful first */
+    private void showNebulaMore() {
+        final int[] order = {
+                R.id.action_video_speed, R.id.action_repeat, R.id.action_thumbs_up, R.id.action_thumbs_down,
+                R.id.action_subscribe, R.id.action_playlist_add, R.id.action_channel, R.id.action_playback_queue,
+                R.id.action_pip, R.id.action_search, R.id.action_info, R.id.action_share, R.id.action_chat,
+                R.id.action_screen_dimming, R.id.action_sound_off, R.id.action_video_zoom, R.id.action_seek_interval,
+                R.id.action_content_block, R.id.action_afr, R.id.action_rotate, R.id.action_flip, R.id.action_video_stats
+        };
+        final com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter dialog =
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(getContext());
+        for (int id : order) {
+            final Action a = mActions.get(id);
+            if (a == null || a.getLabel1() == null) {
+                continue;
+            }
+            dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(a.getLabel1(), option -> {
+                dialog.closeDialog();
+                dispatchAction(a);
+            }));
+        }
+        dialog.showDialog("More");
     }
 
     private void putAction(Action action) {
