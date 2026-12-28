@@ -1,0 +1,29 @@
+# NEBULA: one-off helper. Fetches the Manrope font (SIL Open Font License) that Nebula TV uses,
+# makes fixed weights for Android and commits them to this branch.
+name: Fetch Nebula font
+on:
+  push:
+    branches: [ "nebula-fonts" ]
+permissions:
+  contents: write
+jobs:
+  font:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and make weights
+        run: |
+          pip install fonttools
+          mkdir -p /tmp/f smarttubetv/src/main/res/font
+          curl -fsSL -o "/tmp/f/Manrope.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf"
+          curl -fsSL -o "smarttubetv/src/main/res/font/OFL-Manrope.txt" "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt" || true
+          mv smarttubetv/src/main/res/font/OFL-Manrope.txt NEBULA-FONT-LICENSE.txt || true
+          for w in 400 600 700 800; do
+            fonttools varLib.instancer /tmp/f/Manrope.ttf wght=$w -o smarttubetv/src/main/res/font/nebula_manrope_$w.ttf
+          done
+          ls -la smarttubetv/src/main/res/font
+      - name: Commit
+        run: |
+          git add smarttubetv/src/main/res/font NEBULA-FONT-LICENSE.txt
+          git -c user.name="nebula-fonts" -c user.email="nebula-fonts@users.noreply.github.com" commit -m "Add Manrope font (OFL) for the Nebula look"
+          git push origin HEAD:nebula-fonts
