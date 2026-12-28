@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NEBULA: branding for the personal Nebula build (overrides main and library strings) -->
+<resources>
+    <string translatable="false" name="app_name"><![CDATA[Nebula YouTube]]></string>
+    <string translatable="false" name="browse_title"><![CDATA[Nebula YouTube]]></string>
+    <string translatable="false" name="search_label">Nebula YouTube</string>
+    <string translatable="false" name="settings_description">Nebula YouTube videos</string>
+    <string translatable="false" name="search_authority">uk.nebula.youtube.search_provider</string>
+</resources>

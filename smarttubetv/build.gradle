@@ -177,6 +177,14 @@ android {
                 abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86'
             }
         }
+        // NEBULA: personal Nebula-branded build. Uses the F-Droid variant of the
+        // library modules (no Firebase, no built-in updater). Branding lives in src/stnebula.
+        stnebula {
+            applicationId "uk.nebula.youtube"
+            minSdkVersion 21
+            targetSdkVersion project.properties.compileSdkVersion
+            matchingFallbacks = ['stfdroid']
+        }
     }
 }
 
