@@ -14,7 +14,8 @@ import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.SearchOrbView;
 import com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
-import com.liskovsoft.smartyoutubetv2.tv.ui.nebula.NebulaHero;
+import com.liskovsoft.smartyoutubetv2.tv.ui.nebula.NebulaRail;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -71,13 +72,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
-    // NEBULA: Nebula TV's layout: page tabs along the top instead of the side menu, and a big banner over the rows
+    // NEBULA: laid out like the real YouTube app (an icon menu down the left that widens when you move into it), in Nebula's colours
     private boolean mNebula;
-    private NebulaHero mHero;
-    private boolean mHeroShown = true;
-    private int mHeroH = -1;
-    private final Runnable mTabSwitch = this::switchToFocusedTab;
-    private int mTabPending = -1;
+    private NebulaRail mRail;
     private OnBackPressedCallback mNebulaBack;
 
     @Override
@@ -387,7 +384,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     public void setSelectedPosition(int position, boolean smooth) {
         super.setSelectedPosition(position, smooth);
         if (mNebula) {
-            markTab(position);
+            if (mRail != null) {
+                mRail.mark(position);
+            }
         }
     }
 
@@ -589,31 +588,100 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     // ---------- NEBULA ----------
 
     private void setupNebula() {
-        // Keep the side menu out of the way for good; the tabs along the top do its job
+        // SmartTube's own side menu stays hidden for good; the Nebula one does its job
         setHeadersState(HEADERS_HIDDEN);
         setHeadersTransitionOnBackEnabled(false);
-        // Rows sit just under the banner
-        Helpers.setField(this, "mContainerListAlignTop", dp(4));
 
         mSectionRowAdapter.registerObserver(new ObjectAdapter.DataObserver() {
             @Override
             public void onChanged() {
-                buildTabs();
+                if (mRail != null) {
+                    mRail.rebuild();
+                }
             }
         });
     }
 
     private void setupNebulaView(ViewGroup root) {
-        mHero = NebulaHero.attach(root);
+        mRail = new NebulaRail(root.getContext(), new NebulaRail.Host() {
+            @Override
+            public int count() {
+                return mSectionRowAdapter.size();
+            }
 
-        if (getContext() != null) {
-            setSearchAffordanceColors(new SearchOrbView.Colors(
-                    ContextCompat.getColor(getContext(), R.color.nebula_surface_focus),
-                    ContextCompat.getColor(getContext(), R.color.nebula_accent),
-                    ContextCompat.getColor(getContext(), R.color.nebula_text)));
+            @Override
+            public CharSequence name(int index) {
+                HeaderItem h = header(index);
+                return h != null ? h.getName() : "";
+            }
+
+            @Override
+            public int iconRes(int index) {
+                HeaderItem h = header(index);
+                return h instanceof SectionHeaderItem ? ((SectionHeaderItem) h).getResId() : -1;
+            }
+
+            @Override
+            public String iconUrl(int index) {
+                HeaderItem h = header(index);
+                return h instanceof SectionHeaderItem ? ((SectionHeaderItem) h).getIconUrl() : null;
+            }
+
+            @Override
+            public int selected() {
+                return getSelectedPosition();
+            }
+
+            @Override
+            public void preview(int index) {
+                if (index < mSectionRowAdapter.size()) {
+                    setSelectedPosition(index, false);
+                }
+            }
+
+            @Override
+            public void open(int index) {
+                if (getSelectedPosition() != index) {
+                    selectSection(index, true);
+                } else {
+                    focusOnContent();
+                }
+            }
+
+            @Override
+            public void longPress(int index) {
+                HeaderItem h = header(index);
+                if (h != null) {
+                    mBrowsePresenter.onSectionLongPressed((int) h.getId());
+                }
+            }
+
+            @Override
+            public void search() {
+                SearchPresenter.instance(getContext()).startSearch(null);
+            }
+
+            @Override
+            public void account() {
+                AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog();
+            }
+
+            @Override
+            public View content() {
+                return getMainFragment() != null ? getMainFragment().getView() : null;
+            }
+        });
+        root.addView(mRail, mRail.params());
+
+        // The videos start just right of the icon column
+        View dock = root.findViewById(R.id.browse_container_dock);
+        if (dock != null) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) dock.getLayoutParams();
+            lp.setMarginStart(mRail.collapsedWidth());
+            dock.setLayoutParams(lp);
         }
 
-        // Never let the side menu open from the left edge of a row
+        // Left from the first video goes into the Nebula menu, never SmartTube's hidden one
         View frame = root.findViewById(R.id.browse_frame);
         if (frame instanceof BrowseFrameLayout) {
             BrowseFrameLayout browseFrame = (BrowseFrameLayout) frame;
@@ -622,37 +690,22 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 View next = original != null ? original.onFocusSearch(focused, direction) : null;
                 View headers = getHeadersSupportFragment() != null ? getHeadersSupportFragment().getView() : null;
                 if (next != null && headers != null && isInside(next, headers)) {
-                    return focused;
+                    View item = mRail.currentItem();
+                    return item != null ? item : focused;
                 }
                 return next;
             });
         }
 
-        // Banner only over the rows pages (Home, Gaming, Music and so on); grids and settings get the whole screen
-        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> updateHero(root));
-
-        buildTabs();
+        mRail.rebuild();
     }
 
-    private void updateHero(ViewGroup root) {
-        if (mHero == null || root.getWidth() == 0) {
-            return;
+    private HeaderItem header(int index) {
+        if (index < 0 || index >= mSectionRowAdapter.size()) {
+            return null;
         }
-        boolean rows = getMainFragment() instanceof MultipleRowsFragment;
-        int heroH = mHero.layout(root.getWidth(), root.getHeight());
-        View dock = root.findViewById(R.id.browse_container_dock);
-        if (dock == null) {
-            return;
-        }
-        int top = rows ? heroH : 0;
-        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) dock.getLayoutParams();
-        if (rows != mHeroShown || lp.topMargin != top || mHeroH != heroH) {
-            mHeroShown = rows;
-            mHeroH = heroH;
-            mHero.setVisible(rows);
-            lp.topMargin = top;
-            dock.post(() -> dock.setLayoutParams(lp));
-        }
+        Object item = mSectionRowAdapter.get(index);
+        return item instanceof PageRow ? ((PageRow) item).getHeaderItem() : null;
     }
 
     private static boolean isInside(View view, View parent) {
@@ -666,91 +719,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         return false;
     }
 
-    private ViewGroup getTabs() {
-        View title = getTitleView();
-        View tabs = title != null ? title.findViewById(R.id.nebula_tabs) : null;
-        return tabs instanceof ViewGroup ? (ViewGroup) tabs : null;
-    }
-
-    private void buildTabs() {
-        ViewGroup tabs = getTabs();
-        if (tabs == null || getContext() == null) {
-            return;
-        }
-        tabs.removeAllViews();
-        for (int i = 0; i < mSectionRowAdapter.size(); i++) {
-            Object item = mSectionRowAdapter.get(i);
-            if (!(item instanceof PageRow)) {
-                continue;
-            }
-            final HeaderItem header = ((PageRow) item).getHeaderItem();
-            final int index = i;
-            TextView tab = new TextView(getContext());
-            tab.setText(header.getName());
-            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            Typeface tabFont = NebulaHero.font(getContext(), R.font.nebula_manrope);
-            tab.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(tabFont, 600, false) : Typeface.create(tabFont, Typeface.BOLD));
-            tab.setTextColor(ContextCompat.getColorStateList(getContext(), R.color.nebula_tab_text));
-            tab.setBackgroundResource(R.drawable.nebula_tab_bg);
-            tab.setPadding(dp(12), dp(6), dp(12), dp(13));
-            tab.setSingleLine(true);
-            tab.setFocusable(true);
-            tab.setFocusableInTouchMode(true);
-            tab.setClickable(true);
-            tab.setOnFocusChangeListener((v, hasFocus) -> {
-                if (hasFocus) {
-                    // Like Nebula: the page changes a moment after you land on its tab
-                    mTabPending = index;
-                    v.removeCallbacks(mTabSwitch);
-                    v.postDelayed(mTabSwitch, 350);
-                }
-            });
-            tab.setOnClickListener(v -> {
-                v.removeCallbacks(mTabSwitch);
-                mTabPending = -1;
-                if (getSelectedPosition() != index) {
-                    selectSection(index, true);
-                } else {
-                    focusOnContent();
-                }
-            });
-            tab.setOnLongClickListener(v -> {
-                mBrowsePresenter.onSectionLongPressed((int) header.getId());
-                return true;
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(dp(2));
-            tabs.addView(tab, lp);
-        }
-        markTab(getSelectedPosition());
-    }
-
-    private void switchToFocusedTab() {
-        int index = mTabPending;
-        mTabPending = -1;
-        if (index >= 0 && index < mSectionRowAdapter.size() && getSelectedPosition() != index) {
-            setSelectedPosition(index, false);
-        }
-    }
-
-    private void markTab(int position) {
-        ViewGroup tabs = getTabs();
-        if (tabs == null) {
-            return;
-        }
-        for (int i = 0; i < tabs.getChildCount(); i++) {
-            tabs.getChildAt(i).setActivated(i == position);
-        }
-    }
-
-    /** Back: from the rows, up to the tabs. From the tabs, out of the app as usual. */
+    /** Back: from the videos, out to the menu (like YouTube). From the menu, out of the app as usual. */
     private void onNebulaBack() {
-        View title = getTitleView();
-        ViewGroup tabs = getTabs();
-        if (title != null && tabs != null && !title.hasFocus() && getMainFragment() != null
-                && getMainFragment().getView() != null && getMainFragment().getView().hasFocus()) {
-            showTitle(true);
-            title.post(title::requestFocus);
+        if (mRail != null && !mRail.hasFocus() && mRail.focusCurrent()) {
             return;
         }
         mNebulaBack.setEnabled(false);

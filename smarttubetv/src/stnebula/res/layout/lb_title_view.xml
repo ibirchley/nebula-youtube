@@ -11,6 +11,14 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- NEBULA (YouTube-style layout): search and account live in the side menu now, so the top bar only shows the clock.
+             These stay for the code that looks them up, hidden. -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:visibility="gone">
         <!-- Nebula's logo: the N tile -->
         <TextView
             android:layout_width="42dp"
@@ -48,26 +56,6 @@
                 android:fontFamily="@font/nebula_manrope_heavy"
                 android:letterSpacing="-0.02"/>
         </FrameLayout>
-
-        <HorizontalScrollView
-            android:id="@+id/nebula_tabs_scroll"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_gravity="center_vertical"
-            android:scrollbars="none"
-            android:fillViewport="false"
-            android:requiresFadingEdge="horizontal"
-            android:fadingEdgeLength="40dp"
-            android:clipToPadding="false"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
-            <LinearLayout
-                android:id="@+id/nebula_tabs"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"/>
-        </HorizontalScrollView>
 
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/title_orb"
@@ -128,6 +116,11 @@
             android:ellipsize="marquee"
             android:visibility="gone" />
 
+        </LinearLayout>
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"/>
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -139,7 +132,7 @@
                 android:id="@+id/global_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="28sp"
+                android:textSize="22sp"
                 android:fontFamily="@font/nebula_manrope_heavy"
                 android:textColor="@color/nebula_text"
                 android:textStyle="bold"

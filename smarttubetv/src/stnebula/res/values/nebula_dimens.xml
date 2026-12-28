@@ -8,4 +8,6 @@
     <dimen name="lb_search_orb_margin_end">2dp</dimen>
     <item name="lb_search_orb_focused_zoom" type="fraction">112%</item>
     <dimen name="search_bar_right_items_margin">8dp</dimen>
+    <!-- YouTube-style: the videos start close to the icon menu -->
+    <dimen name="lb_browse_padding_start">20dp</dimen>
 </resources>

@@ -43,6 +43,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    private int mNebulaMuted;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -86,8 +87,21 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableContent(isContentEnabled());
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
         if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(context)) {
-            // NEBULA: a white ring round the card you're on
-            cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.nebula_card_ring));
+            // NEBULA, YouTube-style cards: a rounded picture with a white ring when you're on it, the words underneath on the page
+            View image = cardView.findViewById(R.id.main_image_wrapper);
+            if (image != null && android.os.Build.VERSION.SDK_INT >= 23) {
+                final float radius = context.getResources().getDimension(R.dimen.nebula_radius);
+                image.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View v, android.graphics.Outline outline) {
+                        outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+                    }
+                });
+                image.setClipToOutline(true);
+                image.setForeground(ContextCompat.getDrawable(context, R.drawable.nebula_card_ring));
+                image.setDuplicateParentStateEnabled(true);
+            }
+            mNebulaMuted = ContextCompat.getColor(context, R.color.nebula_info);
         }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
@@ -116,7 +130,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
         TextView contentText = view.findViewById(R.id.content_text);
         if (contentText != null) {
-            contentText.setTextColor(textColor);
+            contentText.setTextColor(mNebulaMuted != 0 ? mNebulaMuted : textColor);
         }
     }
 

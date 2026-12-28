@@ -23,8 +23,8 @@
         <item name="playbackControlsIconHighlightColor">@color/nebula_accent</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Nebula</item>
         <item name="shelfBackground">@color/nebula_solid</item>
-        <item name="cardDefaultBackground">@color/nebula_surface</item>
-        <item name="cardSelectedBackground">@color/nebula_surface_focus</item>
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
         <item name="rowHeaderStyle">@style/Nebula.RowHeader</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/nebula_accent</item>
     </style>
@@ -35,8 +35,8 @@
         <item name="brandAccentColor">@color/nebula_accent</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Nebula</item>
         <item name="shelfBackground">@drawable/nebula_bg</item>
-        <item name="cardDefaultBackground">@color/nebula_surface</item>
-        <item name="cardSelectedBackground">@color/nebula_surface_focus</item>
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
         <item name="rowHeaderStyle">@style/Nebula.RowHeader</item>
         <item name="appLogo">@null</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/nebula_accent</item>
