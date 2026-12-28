@@ -687,12 +687,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             final int index = i;
             TextView tab = new TextView(getContext());
             tab.setText(header.getName());
-            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             Typeface tabFont = NebulaHero.font(getContext(), R.font.nebula_manrope);
             tab.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(tabFont, 600, false) : Typeface.create(tabFont, Typeface.BOLD));
             tab.setTextColor(ContextCompat.getColorStateList(getContext(), R.color.nebula_tab_text));
             tab.setBackgroundResource(R.drawable.nebula_tab_bg);
-            tab.setPadding(dp(14), dp(7), dp(14), dp(14));
+            tab.setPadding(dp(12), dp(6), dp(12), dp(13));
             tab.setSingleLine(true);
             tab.setFocusable(true);
             tab.setFocusableInTouchMode(true);

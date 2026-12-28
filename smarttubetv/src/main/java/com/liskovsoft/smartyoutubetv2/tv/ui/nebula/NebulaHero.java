@@ -105,7 +105,7 @@ public class NebulaHero {
         mText = new LinearLayout(mContext);
         mText.setOrientation(LinearLayout.VERTICAL);
         mText.setGravity(Gravity.CENTER_VERTICAL);
-        mTitle = text(30, R.color.nebula_text, R.font.nebula_manrope_heavy);
+        mTitle = text(28, R.color.nebula_text, R.font.nebula_manrope_heavy);
         mTitle.setMaxLines(2);
         mTitle.setLetterSpacing(-0.02f);
         mTitle.setLineSpacing(0, 0.95f);
@@ -164,9 +164,9 @@ public class NebulaHero {
 
         // Same proportions as Nebula TV's Home: under the tabs, about two thirds of the way down
         int side = dp(40);
-        int top = dp(80);
+        int top = dp(72);
         int cardW = screenW - side * 2;
-        int cardH = Math.round(screenH * 0.63f) - top;
+        int cardH = Math.round(screenH * 0.56f) - top;
         FrameLayout.LayoutParams cp = (FrameLayout.LayoutParams) mCard.getLayoutParams();
         cp.width = cardW;
         cp.height = cardH;
@@ -175,7 +175,8 @@ public class NebulaHero {
         mCard.setLayoutParams(cp);
 
         int artW = Math.round(screenW * 0.27f);
-        int artH = Math.min(Math.round(artW * 9f / 16f), cardH - dp(40));
+        int artH = Math.min(Math.round(artW * 9f / 16f), cardH - dp(36));
+        artW = Math.round(artH * 16f / 9f);
         int pad = dp(32);
         FrameLayout.LayoutParams ap = (FrameLayout.LayoutParams) mArt.getLayoutParams();
         ap.width = artW;
@@ -188,7 +189,7 @@ public class NebulaHero {
         tp.leftMargin = pad + dp(4);
         mText.setLayoutParams(tp);
 
-        mBottom = top + cardH + dp(14);
+        mBottom = top + cardH + dp(10);
         return mBottom;
     }
 

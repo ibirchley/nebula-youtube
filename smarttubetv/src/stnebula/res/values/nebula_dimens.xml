@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NEBULA: smaller round buttons in the top bar (search, account), like Nebula's icons -->
+    <dimen name="lb_search_orb_size">36dp</dimen>
+    <dimen name="lb_search_orb_margin_top">2dp</dimen>
+    <dimen name="lb_search_orb_margin_bottom">2dp</dimen>
+    <dimen name="lb_search_orb_margin_start">2dp</dimen>
+    <dimen name="lb_search_orb_margin_end">2dp</dimen>
+    <item name="lb_search_orb_focused_zoom" type="fraction">112%</item>
+    <dimen name="search_bar_right_items_margin">8dp</dimen>
+</resources>
