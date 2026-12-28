@@ -6,7 +6,7 @@
         <item name="android:textSize">19sp</item>
         <item name="android:textColor">@color/nebula_text</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">@font/nebula_manrope</item>
     </style>
     <style name="Nebula.RowHeader" parent="Widget.Leanback.Row.Header">
         <item name="android:textAppearance">@style/Nebula.RowHeaderText</item>
@@ -16,6 +16,7 @@
     </style>
 
     <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player">
+        <item name="android:fontFamily">@font/nebula_manrope</item>
         <item name="android:windowBackground">@color/nebula_solid</item>
         <item name="playbackProgressPrimaryColor">@color/nebula_accent</item>
         <item name="playbackProgressSecondaryColor">@color/nebula_accent_dim</item>
@@ -28,6 +29,7 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/nebula_accent</item>
     </style>
     <style name="App.Theme.DarkGrey.Browse" parent="App.Theme.Leanback.Browse">
+        <item name="android:fontFamily">@font/nebula_manrope</item>
         <item name="android:windowBackground">@drawable/nebula_bg</item>
         <item name="brandColor">@color/nebula_panel</item>
         <item name="brandAccentColor">@color/nebula_accent</item>
@@ -40,10 +42,14 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/nebula_accent</item>
     </style>
     <style name="App.Theme.DarkGrey.Preferences" parent="App.Theme.Leanback.Preferences">
+        <item name="android:fontFamily">@font/nebula_manrope</item>
         <item name="android:colorPrimary" tools:targetApi="21">@color/nebula_panel</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/nebula_accent</item>
+        <item name="defaultBrandColor">@color/nebula_surface_focus</item>
+        <item name="android:colorControlHighlight" tools:targetApi="21">#33FFFFFF</item>
     </style>
     <style name="App.Theme.DarkGrey.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
+        <item name="android:fontFamily">@font/nebula_manrope</item>
         <item name="android:windowBackground">@color/nebula_solid</item>
         <item name="shelfBackground">@color/nebula_solid</item>
     </style>
