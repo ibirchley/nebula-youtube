@@ -274,6 +274,26 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         });
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        hideSmartTubeMenu();
+    }
+
+    /** NEBULA: SmartTube's own side menu never shows; the Nebula one replaces it (it was showing under it at start-up) */
+    private void hideSmartTubeMenu() {
+        if (!mNebula || getView() == null) {
+            return;
+        }
+        View dock = getView().findViewById(R.id.browse_headers_dock);
+        if (dock != null) {
+            dock.setVisibility(View.GONE);
+        }
+        if (getHeadersSupportFragment() != null && getHeadersSupportFragment().getView() != null) {
+            getHeadersSupportFragment().getView().setVisibility(View.GONE);
+        }
+    }
+
     private int getSelectedHeaderId() {
         if (getSelectedPosition() >= mSectionRowAdapter.size()) {
             return -1;
@@ -698,6 +718,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
 
         mRail.rebuild();
+        root.post(this::hideSmartTubeMenu);
     }
 
     private HeaderItem header(int index) {

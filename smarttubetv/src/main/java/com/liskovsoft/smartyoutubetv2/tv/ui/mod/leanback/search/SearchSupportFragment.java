@@ -337,6 +337,10 @@ public class SearchSupportFragment extends Fragment {
                 if (DEBUG) Log.v(TAG, String.format("onKeyboardDismiss %s", query));
                 // MOD: don't focus on results row after hiding keyboard
                 //queryComplete();
+                // NEBULA: closing the keyboard after typing still searches, so you never get the old results
+                if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(getContext()) && !android.text.TextUtils.isEmpty(query)) {
+                    submitQuery(query);
+                }
             }
         });
         mSearchBar.setSpeechRecognitionCallback(mSpeechRecognitionCallback);
@@ -403,6 +407,11 @@ public class SearchSupportFragment extends Fragment {
         mSearchSettingsOrbView.setOnOrbClickedListener(v -> onSearchSettingsClicked());
 
         mSpeechOrbView = mSearchBar.findViewById(R.id.lb_search_bar_speech_orb);
+        if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(getContext())) {
+            // NEBULA: no big voice search; the keyboard's own mic does that
+            mSpeechOrbView.setVisibility(View.GONE);
+            mSpeechOrbView.setFocusable(false);
+        }
         OnFocusChangeListener previousListener = mSpeechOrbView.getOnFocusChangeListener();
         mSpeechOrbView.setOnFocusChangeListener((v, focused) -> {
             if (!focused) {
@@ -551,6 +560,9 @@ public class SearchSupportFragment extends Fragment {
      * when fragment is created.
      */
     public void startRecognition() {
+        if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(getContext())) {
+            return; // NEBULA: voice search is the keyboard's mic
+        }
         if (isResumed()) {
             startRecognitionInt();
         } else {
@@ -559,6 +571,9 @@ public class SearchSupportFragment extends Fragment {
     }
 
     private void startRecognitionInt() {
+        if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(getContext())) {
+            return; // NEBULA: voice search is the keyboard's mic
+        }
         try {
             mSearchBar.startRecognition();
         } catch (SecurityException e) {

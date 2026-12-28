@@ -255,8 +255,14 @@ public class SearchBar extends RelativeLayout {
             public boolean onEditorAction(TextView textView, int action, KeyEvent keyEvent) {
                 if (DEBUG) Log.v(TAG, "onEditorAction: " + action + " event: " + keyEvent);
                 boolean handled = true;
+                // NEBULA: keyboards that send Done, Go, Next or Send also search (before, only Search and Enter did,
+                // so the screen kept the old results)
                 if ((EditorInfo.IME_ACTION_SEARCH == action
-                        || EditorInfo.IME_NULL == action) && null != mSearchBarListener) {
+                        || EditorInfo.IME_NULL == action
+                        || EditorInfo.IME_ACTION_DONE == action
+                        || EditorInfo.IME_ACTION_GO == action
+                        || EditorInfo.IME_ACTION_NEXT == action
+                        || EditorInfo.IME_ACTION_SEND == action) && null != mSearchBarListener) {
                     if (DEBUG) Log.v(TAG, "Action or enter pressed");
                     hideNativeKeyboard();
                     mHandler.postDelayed(new Runnable() {

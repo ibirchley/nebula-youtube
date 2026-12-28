@@ -299,6 +299,10 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             setSearchQuery(searchText, true);
         } else {
             selectAllText();
+            if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(getContext())) {
+                // NEBULA: a fresh search screen, not the last search's results
+                clearSearch();
+            }
             loadSearchTags("");
             // Show suggested videos on empty search
             loadSearchResult("");
@@ -317,6 +321,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     }
 
     private boolean isRecognitionAvailable() {
+        if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(getContext())) {
+            return false; // NEBULA: straight to the keyboard
+        }
         try {
             return SpeechRecognizer.isRecognitionAvailable(getContext());
         } catch (NullPointerException e) {
