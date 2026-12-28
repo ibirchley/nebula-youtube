@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NEBULA: Manrope, the font Nebula TV uses (SIL Open Font License, see NEBULA-FONT-LICENSE.txt) -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+             xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font android:fontStyle="normal" android:fontWeight="400" android:font="@font/nebula_manrope_400"
+          app:fontStyle="normal" app:fontWeight="400" app:font="@font/nebula_manrope_400"/>
+    <font android:fontStyle="normal" android:fontWeight="600" android:font="@font/nebula_manrope_600"
+          app:fontStyle="normal" app:fontWeight="600" app:font="@font/nebula_manrope_600"/>
+    <font android:fontStyle="normal" android:fontWeight="700" android:font="@font/nebula_manrope_700"
+          app:fontStyle="normal" app:fontWeight="700" app:font="@font/nebula_manrope_700"/>
+    <font android:fontStyle="normal" android:fontWeight="800" android:font="@font/nebula_manrope_800"
+          app:fontStyle="normal" app:fontWeight="800" app:font="@font/nebula_manrope_800"/>
+</font-family>

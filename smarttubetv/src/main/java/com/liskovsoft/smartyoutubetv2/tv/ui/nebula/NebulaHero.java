@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
@@ -40,6 +41,7 @@ public class NebulaHero {
     private final TextView mTitle;
     private final TextView mInfo;
     private final TextView mDesc;
+    private TextView mPlay;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private Video mPending;
     private String mShownKey;
@@ -84,7 +86,7 @@ public class NebulaHero {
         mText = new LinearLayout(mContext);
         mText.setOrientation(LinearLayout.VERTICAL);
         mMeta = text(14, R.color.nebula_muted, true);
-        mTitle = text(32, R.color.nebula_text, true);
+        mTitle = text(28, R.color.nebula_text, true);
         mTitle.setMaxLines(2);
         mTitle.setLetterSpacing(-0.02f);
         mTitle.setShadowLayer(dp(12), 0, dp(1), 0x59000000);
@@ -95,6 +97,17 @@ public class NebulaHero {
         mText.addView(mTitle, wrap(dp(6)));
         mText.addView(mInfo, wrap(dp(8)));
         mText.addView(mDesc, wrap(dp(10)));
+        LinearLayout buttons = new LinearLayout(mContext);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        mPlay = pill("\u25B6  Play", true);
+        buttons.addView(mPlay, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
+        TextView more = pill("Hold OK for more", false);
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38));
+        mp.setMarginStart(dp(10));
+        buttons.addView(more, mp);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bp.topMargin = dp(16);
+        mText.addView(buttons, bp);
         mRoot.addView(mText, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START));
 
         parent.addView(mRoot, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -117,7 +130,7 @@ public class NebulaHero {
 
     /** Lays the banner out for a screen of this size. Returns where the rows should start. */
     public int layout(int screenW, int screenH) {
-        mHeight = Math.round(screenH * 0.46f);
+        mHeight = Math.round(screenH * 0.48f);
 
         int artW = Math.round(screenW * 0.70f);
         int artH = mHeight + dp(56);
@@ -137,7 +150,7 @@ public class NebulaHero {
         if (tp.width != textW) {
             tp.width = textW;
             tp.leftMargin = mContext.getResources().getDimensionPixelSize(R.dimen.nebula_pad);
-            tp.topMargin = dp(84);
+            tp.topMargin = dp(72);
             mText.setLayoutParams(tp);
         }
 
@@ -186,6 +199,10 @@ public class NebulaHero {
         mMeta.setVisibility(meta.length() > 0 ? View.VISIBLE : View.GONE);
 
         mTitle.setText(v.getTitle());
+        if (mPlay != null) {
+            boolean playable = !TextUtils.isEmpty(v.videoId);
+            mPlay.setText(v.isLive ? "\u25B6  Watch live" : playable ? "\u25B6  Play" : "Open");
+        }
 
         CharSequence info = v.getSecondTitle();
         mInfo.setText(info);
@@ -193,7 +210,7 @@ public class NebulaHero {
 
         String desc = v.description;
         mDesc.setText(desc);
-        mDesc.setVisibility(TextUtils.isEmpty(desc) ? View.GONE : View.VISIBLE);
+        mDesc.setVisibility(View.GONE); // no room once the buttons are there
 
         // The sharpest picture YouTube has, falling back to the card's own
         String fallback = v.cardImageUrl != null ? v.cardImageUrl : v.bgImageUrl;
@@ -216,10 +233,38 @@ public class NebulaHero {
         TextView t = new TextView(mContext);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(ContextCompat.getColor(mContext, colorRes));
-        t.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        t.setTypeface(font(mContext, bold ? R.font.nebula_manrope_heavy : R.font.nebula_manrope));
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setMaxLines(1);
         t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    /** Manrope, the font Nebula TV uses */
+    public static Typeface font(Context context, int res) {
+        try {
+            Typeface tf = ResourcesCompat.getFont(context, res);
+            if (tf != null) {
+                return tf;
+            }
+        } catch (Exception e) {
+            // fall back to the system font
+        }
+        return Typeface.create("sans-serif", Typeface.BOLD);
+    }
+
+    private TextView pill(String label, boolean primary) {
+        TextView t = new TextView(mContext);
+        t.setText(label);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        t.setTypeface(font(mContext, R.font.nebula_manrope));
+        t.setTypeface(t.getTypeface(), Typeface.BOLD);
+        t.setTextColor(ContextCompat.getColor(mContext, primary ? R.color.nebula_solid : R.color.nebula_text));
+        t.setBackgroundResource(primary ? R.drawable.nebula_btn_primary : R.drawable.nebula_btn);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(20), 0, dp(20), 0);
+        t.setSingleLine(true);
+        t.setFocusable(false);
         return t;
     }
 

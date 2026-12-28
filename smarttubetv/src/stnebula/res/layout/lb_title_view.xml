@@ -33,7 +33,7 @@
                 android:textColor="@color/nebula_text"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/nebula_manrope_heavy"
                 android:letterSpacing="-0.02"/>
         </FrameLayout>
 

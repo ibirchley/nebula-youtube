@@ -2,4 +2,6 @@
 <resources>
     <!-- NEBULA: white text on the focused card instead of dark grey on white -->
     <color name="card_selected_text_grey">#F2F3F5</color>
+    <!-- NEBULA: menus and dialogs in Nebula's panel grey -->
+    <color name="lb_preference_decor_list_background">#F21A1D22</color>
 </resources>
