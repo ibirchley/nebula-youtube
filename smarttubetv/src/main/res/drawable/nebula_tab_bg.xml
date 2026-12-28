@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula's top tabs: a white pill when focused, an accent underline on the page you're on -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/nebula_text"/>
+            <corners android:radius="999dp"/>
+        </shape>
+    </item>
+    <item android:state_activated="true">
+        <layer-list>
+            <item android:gravity="bottom|fill_horizontal" android:height="3dp" android:left="15dp" android:right="15dp" android:bottom="2dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/nebula_accent"/>
+                    <corners android:radius="3dp"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

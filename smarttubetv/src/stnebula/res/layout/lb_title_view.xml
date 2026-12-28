@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NEBULA: the top bar, laid out like Nebula TV: logo, then the page tabs, then search, account and the clock on the right.
+     Keeps every id the normal title uses, so the rest of the app works unchanged. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+       xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="20dp">
+            <ImageView
+                android:id="@+id/title_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/lb_browse_title_icon_height"
+                android:maxWidth="@dimen/lb_browse_title_icon_max_width"
+                android:adjustViewBounds="true"
+                android:src="@null"
+                android:visibility="gone"/>
+            <TextView
+                android:id="@+id/title_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:text="@string/app_name"
+                android:textColor="@color/nebula_text"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif"
+                android:letterSpacing="-0.02"/>
+        </FrameLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/nebula_tabs_scroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_gravity="center_vertical"
+            android:scrollbars="none"
+            android:fillViewport="false"
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="40dp"
+            android:clipToPadding="false"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+            <LinearLayout
+                android:id="@+id/nebula_tabs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"/>
+        </HorizontalScrollView>
+
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/title_orb"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:transitionGroup="true"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            app:searchOrbColor="@color/nebula_surface_focus"
+            app:searchOrbBrightColor="@color/nebula_text"
+            app:searchOrbIconColor="@color/nebula_text"
+            android:visibility="invisible" />
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+            android:id="@+id/account_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            app:searchOrbIcon="@drawable/browse_title_account"
+            app:searchOrbColor="@color/nebula_surface_focus"
+            app:searchOrbBrightColor="@color/nebula_text"
+            app:searchOrbIconColor="@color/nebula_text"
+            android:visibility="gone" />
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/language_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            app:searchOrbIcon="@drawable/search_bar_language_orb"
+            app:searchOrbColor="@color/nebula_surface_focus"
+            app:searchOrbBrightColor="@color/nebula_text"
+            app:searchOrbIconColor="@color/nebula_text"
+            android:visibility="gone" />
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/exit_pip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            app:searchOrbIcon="@drawable/browse_title_pip"
+            app:searchOrbColor="@color/nebula_surface_focus"
+            app:searchOrbBrightColor="@color/nebula_text"
+            app:searchOrbIconColor="@color/nebula_text"
+            android:visibility="gone" />
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+            android:id="@+id/pip_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            android:layout_gravity="center_vertical"
+            android:maxWidth="@dimen/pip_title_max_width"
+            android:textSize="@dimen/pip_title_size"
+            android:textColor="@color/nebula_muted"
+            android:ellipsize="marquee"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="20dp"
+            android:gravity="end"
+            android:orientation="vertical">
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                android:id="@+id/global_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="20sp"
+                android:textColor="@color/nebula_text"
+                android:textStyle="bold"
+                android:visibility="gone" />
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+                android:id="@+id/global_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="@color/nebula_muted"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</merge>

@@ -85,6 +85,10 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(context)) {
+            // NEBULA: a white ring round the card you're on
+            cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.nebula_card_ring));
+        }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}

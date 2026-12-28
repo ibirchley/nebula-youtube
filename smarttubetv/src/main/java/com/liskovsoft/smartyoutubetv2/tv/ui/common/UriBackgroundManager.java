@@ -62,6 +62,8 @@ public class UriBackgroundManager {
 
     public void setBackgroundFrom(Video item) {
         // Selectively change background picture
+        // NEBULA: the banner at the top of the browse screen follows the card you're on
+        com.liskovsoft.smartyoutubetv2.tv.ui.nebula.NebulaHero.select(item);
     }
 
     public void onStart() {

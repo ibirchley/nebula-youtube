@@ -1,6 +1,20 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.util.TypedValue;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
+import androidx.leanback.widget.BrowseFrameLayout;
+import androidx.leanback.widget.ObjectAdapter;
+import androidx.leanback.widget.SearchOrbView;
+import com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.nebula.NebulaHero;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -56,6 +70,14 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
+    // NEBULA: Nebula TV's layout: page tabs along the top instead of the side menu, and a big banner over the rows
+    private boolean mNebula;
+    private NebulaHero mHero;
+    private boolean mHeroShown = true;
+    private int mHeroH = -1;
+    private final Runnable mTabSwitch = this::switchToFocusedTab;
+    private int mTabPending = -1;
+    private OnBackPressedCallback mNebulaBack;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -65,6 +87,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
         
+        mNebula = NebulaMode.on(getContext());
         mCrashRestorer = new CrashRestorer(getContext(), savedInstanceState);
         mIsFragmentCreated = true;
 
@@ -79,6 +102,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setupUi();
 
         enableMainFragmentScaling(false);
+
+        if (mNebula) {
+            setupNebula();
+        }
     }
 
     @Override
@@ -95,6 +122,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
+
+        if (mNebula && root instanceof ViewGroup) {
+            setupNebulaView((ViewGroup) root);
+        }
 
         return root;
     }
@@ -115,6 +146,16 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             selectSectionItem(video);
         });
         mCrashRestorer.restorePlayback();
+
+        if (mNebula && getActivity() != null) {
+            mNebulaBack = new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    onNebulaBack();
+                }
+            };
+            requireActivity().getOnBackPressedDispatcher().addCallback(this, mNebulaBack);
+        }
     }
 
     @Override
@@ -342,6 +383,14 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     @Override
+    public void setSelectedPosition(int position, boolean smooth) {
+        super.setSelectedPosition(position, smooth);
+        if (mNebula) {
+            markTab(position);
+        }
+    }
+
+    @Override
     public void focusOnContent() {
         startHeadersTransitionSafe(false);
         if (getMainFragment() != null && getMainFragment().getView() != null) {
@@ -519,11 +568,198 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
+        if (mNebula) {
+            // The name in the top bar, like Nebula TV's logo
+            SpannableString name = new SpannableString("Nebula YouTube");
+            name.setSpan(new ForegroundColorSpan(ContextCompat.getColor(getContext(), R.color.nebula_accent)), 7, 14, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            setBadgeDrawable(null);
+            setTitle(name);
+            return;
+        }
+
         int appLogoRes = Helpers.getThemeAttr(getContext(), R.attr.appLogo);
 
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
 
         // Top right corner logo
         setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
+    }
+
+    // ---------- NEBULA ----------
+
+    private void setupNebula() {
+        // Keep the side menu out of the way for good; the tabs along the top do its job
+        setHeadersState(HEADERS_HIDDEN);
+        setHeadersTransitionOnBackEnabled(false);
+        // Rows sit just under the banner
+        Helpers.setField(this, "mContainerListAlignTop", dp(18));
+
+        mSectionRowAdapter.registerObserver(new ObjectAdapter.DataObserver() {
+            @Override
+            public void onChanged() {
+                buildTabs();
+            }
+        });
+    }
+
+    private void setupNebulaView(ViewGroup root) {
+        mHero = NebulaHero.attach(root);
+
+        if (getContext() != null) {
+            setSearchAffordanceColors(new SearchOrbView.Colors(
+                    ContextCompat.getColor(getContext(), R.color.nebula_surface_focus),
+                    ContextCompat.getColor(getContext(), R.color.nebula_accent),
+                    ContextCompat.getColor(getContext(), R.color.nebula_text)));
+        }
+
+        // Never let the side menu open from the left edge of a row
+        View frame = root.findViewById(R.id.browse_frame);
+        if (frame instanceof BrowseFrameLayout) {
+            BrowseFrameLayout browseFrame = (BrowseFrameLayout) frame;
+            final BrowseFrameLayout.OnFocusSearchListener original = browseFrame.getOnFocusSearchListener();
+            browseFrame.setOnFocusSearchListener((focused, direction) -> {
+                View next = original != null ? original.onFocusSearch(focused, direction) : null;
+                View headers = getHeadersSupportFragment() != null ? getHeadersSupportFragment().getView() : null;
+                if (next != null && headers != null && isInside(next, headers)) {
+                    return focused;
+                }
+                return next;
+            });
+        }
+
+        // Banner only over the rows pages (Home, Gaming, Music and so on); grids and settings get the whole screen
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> updateHero(root));
+
+        buildTabs();
+    }
+
+    private void updateHero(ViewGroup root) {
+        if (mHero == null || root.getWidth() == 0) {
+            return;
+        }
+        boolean rows = getMainFragment() instanceof MultipleRowsFragment;
+        int heroH = mHero.layout(root.getWidth(), root.getHeight());
+        View dock = root.findViewById(R.id.browse_container_dock);
+        if (dock == null) {
+            return;
+        }
+        int top = rows ? heroH : 0;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) dock.getLayoutParams();
+        if (rows != mHeroShown || lp.topMargin != top || mHeroH != heroH) {
+            mHeroShown = rows;
+            mHeroH = heroH;
+            mHero.setVisible(rows);
+            lp.topMargin = top;
+            dock.post(() -> dock.setLayoutParams(lp));
+        }
+    }
+
+    private static boolean isInside(View view, View parent) {
+        View v = view;
+        while (v != null) {
+            if (v == parent) {
+                return true;
+            }
+            v = v.getParent() instanceof View ? (View) v.getParent() : null;
+        }
+        return false;
+    }
+
+    private ViewGroup getTabs() {
+        View title = getTitleView();
+        View tabs = title != null ? title.findViewById(R.id.nebula_tabs) : null;
+        return tabs instanceof ViewGroup ? (ViewGroup) tabs : null;
+    }
+
+    private void buildTabs() {
+        ViewGroup tabs = getTabs();
+        if (tabs == null || getContext() == null) {
+            return;
+        }
+        tabs.removeAllViews();
+        for (int i = 0; i < mSectionRowAdapter.size(); i++) {
+            Object item = mSectionRowAdapter.get(i);
+            if (!(item instanceof PageRow)) {
+                continue;
+            }
+            final HeaderItem header = ((PageRow) item).getHeaderItem();
+            final int index = i;
+            TextView tab = new TextView(getContext());
+            tab.setText(header.getName());
+            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            tab.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+            tab.setTextColor(ContextCompat.getColorStateList(getContext(), R.color.nebula_tab_text));
+            tab.setBackgroundResource(R.drawable.nebula_tab_bg);
+            tab.setPadding(dp(15), dp(8), dp(15), dp(9));
+            tab.setSingleLine(true);
+            tab.setFocusable(true);
+            tab.setFocusableInTouchMode(true);
+            tab.setClickable(true);
+            tab.setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus) {
+                    // Like Nebula: the page changes a moment after you land on its tab
+                    mTabPending = index;
+                    v.removeCallbacks(mTabSwitch);
+                    v.postDelayed(mTabSwitch, 350);
+                }
+            });
+            tab.setOnClickListener(v -> {
+                v.removeCallbacks(mTabSwitch);
+                mTabPending = -1;
+                if (getSelectedPosition() != index) {
+                    selectSection(index, true);
+                } else {
+                    focusOnContent();
+                }
+            });
+            tab.setOnLongClickListener(v -> {
+                mBrowsePresenter.onSectionLongPressed((int) header.getId());
+                return true;
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(dp(4));
+            tabs.addView(tab, lp);
+        }
+        markTab(getSelectedPosition());
+    }
+
+    private void switchToFocusedTab() {
+        int index = mTabPending;
+        mTabPending = -1;
+        if (index >= 0 && index < mSectionRowAdapter.size() && getSelectedPosition() != index) {
+            setSelectedPosition(index, false);
+        }
+    }
+
+    private void markTab(int position) {
+        ViewGroup tabs = getTabs();
+        if (tabs == null) {
+            return;
+        }
+        for (int i = 0; i < tabs.getChildCount(); i++) {
+            tabs.getChildAt(i).setActivated(i == position);
+        }
+    }
+
+    /** Back: from the rows, up to the tabs. From the tabs, out of the app as usual. */
+    private void onNebulaBack() {
+        View title = getTitleView();
+        ViewGroup tabs = getTabs();
+        if (title != null && tabs != null && !title.hasFocus() && getMainFragment() != null
+                && getMainFragment().getView() != null && getMainFragment().getView().hasFocus()) {
+            showTitle(true);
+            title.post(title::requestFocus);
+            return;
+        }
+        mNebulaBack.setEnabled(false);
+        if (getActivity() != null) {
+            getActivity().onBackPressed();
+        }
+        mNebulaBack.setEnabled(true);
+    }
+
+    private int dp(float v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
+                getResources().getDisplayMetrics()));
     }
 }

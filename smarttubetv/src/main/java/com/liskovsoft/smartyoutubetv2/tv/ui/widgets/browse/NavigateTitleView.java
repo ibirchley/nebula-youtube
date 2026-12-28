@@ -7,6 +7,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -86,6 +87,17 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
     @Override
     public View focusSearch(View focused, int direction) {
+        // NEBULA: with the page tabs in the top bar, left and right move along the bar and never leave it, up stays put
+        if (findViewById(R.id.nebula_tabs) != null) {
+            if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
+                View next = android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                return next != null ? next : focused;
+            }
+            if (direction == View.FOCUS_UP) {
+                return focused;
+            }
+        }
+
         View nextFoundFocusableViewInLayout = null;
 
         // Only concerned about focusing left and right at the moment
@@ -123,6 +135,20 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+        // NEBULA: coming up from the rows lands on the tab of the page you're on
+        View tabs = findViewById(R.id.nebula_tabs);
+        if (tabs instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) tabs;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View tab = group.getChildAt(i);
+                if (tab.isActivated() && tab.requestFocus()) {
+                    return true;
+                }
+            }
+            if (group.getChildCount() > 0 && group.getChildAt(0).requestFocus()) {
+                return true;
+            }
+        }
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
         return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
     }

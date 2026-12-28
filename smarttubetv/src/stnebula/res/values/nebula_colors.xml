@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NEBULA: white text on the focused card instead of dark grey on white -->
+    <color name="card_selected_text_grey">#F2F3F5</color>
+</resources>

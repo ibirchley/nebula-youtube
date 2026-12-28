@@ -206,6 +206,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     public ColorScheme getColorScheme() {
+        // NEBULA: always the Nebula (Graphite) look, which replaces the Dark Grey scheme's styles
+        if (com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(mContext) && mColorSchemes.size() > 1) {
+            return mColorSchemes.get(1);
+        }
         return mColorSchemes.get(mColorSchemeIndex);
     }
 
@@ -359,6 +363,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     public boolean isUiTweakEnabled(long uiTweaks) {
+        // NEBULA: rounded cards, like Nebula
+        if (uiTweaks == UI_TWEAK_ROUNDED_CORNERS && com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode.on(mContext)) {
+            return true;
+        }
         return (mUiTweaks & uiTweaks) == uiTweaks;
     }
 
