@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NEBULA: the built-in "Check for updates" button reads this. The file is written by .github/workflows/nebula.yml -->
+<resources>
+    <string-array name="update_urls">
+        <item>https://github.com/ibirchley/nebula-youtube/releases/download/nebula-latest/nebula-youtube.json</item>
+    </string-array>
+    <string name="releases_url" translatable="false">https://github.com/ibirchley/nebula-youtube/releases/tag/nebula-latest</string>
+    <string name="sources_url" translatable="false">https://github.com/ibirchley/nebula-youtube</string>
+</resources>
