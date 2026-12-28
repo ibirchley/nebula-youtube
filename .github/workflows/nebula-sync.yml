@@ -1,0 +1,73 @@
+# NEBULA: once a day, bring in SmartTube's latest fixes (yuliskov/SmartTube) and rebuild Nebula YouTube.
+#
+# How it works: .nebula/upstream-sha holds the last SmartTube version we took. Each run applies everything
+# SmartTube changed since then on top of the Nebula changes, as one commit, then starts "Build Nebula YouTube".
+# SmartTube's own .github/workflows files are left out (this repo's token can't change workflow files).
+# If SmartTube changed the same lines as Nebula, nothing is committed or published: the run fails and says so.
+name: Sync from SmartTube
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # every day at 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: nebula-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Nebula YouTube
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+          submodules: false
+
+      - name: Fetch SmartTube
+        run: |
+          git remote add upstream https://github.com/yuliskov/SmartTube.git
+          git fetch --no-tags upstream master
+          echo "OLD=$(cat .nebula/upstream-sha)" >> "$GITHUB_ENV"
+          echo "NEW=$(git rev-parse upstream/master)" >> "$GITHUB_ENV"
+
+      - name: Apply SmartTube's changes
+        id: apply
+        run: |
+          if [ "$OLD" = "$NEW" ]; then
+            echo "SmartTube hasn't changed since ${OLD:0:7}. Nothing to do."
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "SmartTube ${OLD:0:7} -> ${NEW:0:7}:"
+          git log --oneline "$OLD..$NEW" | head -50
+          git diff --binary "$OLD" "$NEW" -- . ':(exclude).github/workflows' > /tmp/upstream.patch
+          if [ -s /tmp/upstream.patch ]; then
+            if ! git apply --3way --index /tmp/upstream.patch; then
+              echo "::error::SmartTube changed the same code as the Nebula changes, so this update needs a person. Nothing was published. Files that clash:"
+              git diff --name-only --diff-filter=U || true
+              exit 1
+            fi
+            if git diff --cached --name-only | xargs -r grep -l '^<<<<<<< ' 2>/dev/null; then
+              echo "::error::Clash markers left in the files above. Nothing was published."
+              exit 1
+            fi
+          fi
+          echo "$NEW" > .nebula/upstream-sha
+          git add .nebula/upstream-sha
+          git -c user.name="nebula-sync" -c user.email="nebula-sync@users.noreply.github.com" \
+            commit -m "Sync SmartTube ${OLD:0:7}..${NEW:0:7}" -m "$(git log --format='- %s' "$OLD..$NEW" | head -40)"
+          git push origin HEAD:master
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Build and publish the updated app
+        if: steps.apply.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nebula.yml --ref master
