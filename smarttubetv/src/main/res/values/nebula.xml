@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NEBULA: colours and sizes for the Nebula look (Graphite: black and grey, like Nebula TV). Only used by the stnebula build. -->
+<!-- NEBULA: colours and sizes for the Nebula look (navy and teal, as on Nebula TV's Home). Only used by the stnebula build. -->
 <resources>
-    <color name="nebula_solid">#0E1013</color>
-    <color name="nebula_panel">#1A1D22</color>
-    <color name="nebula_surface">#1F2329</color>
-    <color name="nebula_surface_focus">#2E333B</color>
-    <color name="nebula_text">#F2F3F5</color>
-    <color name="nebula_muted">#9AA0AA</color>
-    <color name="nebula_accent">#00A3E0</color>
-    <color name="nebula_accent_dim">#5900A3E0</color>
-    <color name="nebula_live">#E5303A</color>
-    <color name="nebula_fade_0">#000E1013</color>
-    <color name="nebula_fade_50">#990E1013</color>
+    <color name="nebula_solid">#08141F</color>
+    <color name="nebula_panel">#0E1A26</color>
+    <color name="nebula_surface">#1B1B20</color>
+    <color name="nebula_surface_focus">#2A2A31</color>
+    <color name="nebula_text">#E6F0F5</color>
+    <color name="nebula_muted">#8F8F99</color>
+    <color name="nebula_accent">#3DDCC4</color>
+    <color name="nebula_accent_dim">#593DDCC4</color>
+    <color name="nebula_live">#FF453A</color>
+    <color name="nebula_fade_0">#00081E1D</color>
+    <color name="nebula_fade_50">#99081E1D</color>
+
+    <color name="nebula_info">#8FA8B8</color>
+    <color name="nebula_desc">#D0D0D5</color>
+    <color name="nebula_hero_start">#000303</color>
+    <color name="nebula_hero_end">#081E1D</color>
+    <color name="nebula_hero_edge">#0E2030</color>
+    <color name="nebula_pill">#191C1C</color>
+    <color name="nebula_pill_edge">#272A2A</color>
+    <color name="nebula_track">#2C3636</color>
+    <color name="nebula_bg_top">#08141F</color>
+    <color name="nebula_bg_bottom">#07111B</color>
 
     <item type="id" name="nebula_tabs"/>
     <item type="id" name="nebula_tabs_scroll"/>

@@ -15,6 +15,7 @@ import androidx.leanback.widget.SearchOrbView;
 import com.liskovsoft.smartyoutubetv2.common.utils.NebulaMode;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.nebula.NebulaHero;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -592,7 +593,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setHeadersState(HEADERS_HIDDEN);
         setHeadersTransitionOnBackEnabled(false);
         // Rows sit just under the banner
-        Helpers.setField(this, "mContainerListAlignTop", dp(18));
+        Helpers.setField(this, "mContainerListAlignTop", dp(4));
 
         mSectionRowAdapter.registerObserver(new ObjectAdapter.DataObserver() {
             @Override
@@ -686,11 +687,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             final int index = i;
             TextView tab = new TextView(getContext());
             tab.setText(header.getName());
-            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            tab.setTypeface(NebulaHero.font(getContext(), R.font.nebula_manrope_heavy));
+            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            Typeface tabFont = NebulaHero.font(getContext(), R.font.nebula_manrope);
+            tab.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(tabFont, 600, false) : Typeface.create(tabFont, Typeface.BOLD));
             tab.setTextColor(ContextCompat.getColorStateList(getContext(), R.color.nebula_tab_text));
             tab.setBackgroundResource(R.drawable.nebula_tab_bg);
-            tab.setPadding(dp(15), dp(8), dp(15), dp(9));
+            tab.setPadding(dp(14), dp(7), dp(14), dp(14));
             tab.setSingleLine(true);
             tab.setFocusable(true);
             tab.setFocusableInTouchMode(true);
@@ -717,7 +719,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 return true;
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(dp(4));
+            lp.setMarginEnd(dp(2));
             tabs.addView(tab, lp);
         }
         markTab(getSelectedPosition());

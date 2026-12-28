@@ -11,11 +11,24 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- Nebula's logo: the N tile -->
+        <TextView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="14dp"
+            android:background="@drawable/nebula_logo_tile"
+            android:gravity="center"
+            android:text="N"
+            android:textColor="@color/nebula_text"
+            android:textSize="24sp"
+            android:fontFamily="@font/nebula_manrope_heavy"
+            android:includeFontPadding="false"/>
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
-            android:layout_marginEnd="20dp">
+            android:layout_marginEnd="36dp">
             <ImageView
                 android:id="@+id/title_badge"
                 android:layout_width="wrap_content"
@@ -31,8 +44,7 @@
                 android:layout_gravity="center_vertical"
                 android:text="@string/app_name"
                 android:textColor="@color/nebula_text"
-                android:textSize="20sp"
-                android:textStyle="bold"
+                android:textSize="24sp"
                 android:fontFamily="@font/nebula_manrope_heavy"
                 android:letterSpacing="-0.02"/>
         </FrameLayout>
@@ -127,7 +139,8 @@
                 android:id="@+id/global_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="20sp"
+                android:textSize="28sp"
+                android:fontFamily="@font/nebula_manrope_heavy"
                 android:textColor="@color/nebula_text"
                 android:textStyle="bold"
                 android:visibility="gone" />
