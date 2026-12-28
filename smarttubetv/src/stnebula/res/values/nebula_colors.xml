@@ -4,4 +4,7 @@
     <color name="card_selected_text_grey">#F2F3F5</color>
     <!-- NEBULA: menus and dialogs in Nebula's panel grey -->
     <color name="lb_preference_decor_list_background">#F21A1D22</color>
+    <!-- NEBULA: the player's shading in Nebula's navy instead of plain black -->
+    <color name="lb_playback_controls_background_dark">#D908141F</color>
+    <color name="lb_playback_controls_background_light">#8008141F</color>
 </resources>

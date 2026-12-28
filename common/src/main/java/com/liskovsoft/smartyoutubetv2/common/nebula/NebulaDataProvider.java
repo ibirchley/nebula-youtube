@@ -28,12 +28,13 @@ import java.util.concurrent.TimeUnit;
  * content://uk.nebula.youtube.data/continue  half-watched videos (from your YouTube history)
  * content://uk.nebula.youtube.data/subs      new uploads from your subscriptions
  * content://uk.nebula.youtube.data/home      YouTube's recommendations
+ * content://uk.nebula.youtube.data/live      live streams and premieres from the channels you subscribe to
  * content://uk.nebula.youtube.data/search?q= search results
  * Only Nebula TV (tv.nebula.app and its Lite build) and this app may read it.
  * Each row has a "url" that opens the video in Nebula YouTube.
  */
 public class NebulaDataProvider extends ContentProvider {
-    private static final String[] COLUMNS = {"_id", "video_id", "title", "channel", "info", "thumb", "progress", "duration_ms", "live", "url"};
+    private static final String[] COLUMNS = {"_id", "video_id", "title", "channel", "info", "thumb", "progress", "duration_ms", "live", "url", "upcoming"};
     private static final long CACHE_MS = 10 * 60 * 1000;
     private static final int MAX = 30;
     private final Map<String, Object[]> mCache = new HashMap<>(); // key -> {time, rows}
@@ -128,14 +129,38 @@ public class NebulaDataProvider extends ContentProvider {
             case "subs": {
                 MediaGroup g = service.getSubscriptionsObserve().timeout(25, TimeUnit.SECONDS).blockingFirst();
                 if (g != null && g.getMediaItems() != null) {
-                    items.addAll(g.getMediaItems());
+                    for (MediaItem i : g.getMediaItems()) {
+                        if (!i.isShorts()) {
+                            items.add(i);
+                        }
+                    }
+                }
+                break;
+            }
+            case "live": {
+                MediaGroup g = service.getSubscriptionsObserve().timeout(25, TimeUnit.SECONDS).blockingFirst();
+                if (g != null && g.getMediaItems() != null) {
+                    for (MediaItem i : g.getMediaItems()) {
+                        if (i.isLive()) {
+                            items.add(i);
+                        }
+                    }
+                    for (MediaItem i : g.getMediaItems()) {
+                        if (i.isUpcoming()) {
+                            items.add(i);
+                        }
+                    }
                 }
                 break;
             }
             case "home": {
                 MediaGroup g = service.getRecommendedObserve().timeout(25, TimeUnit.SECONDS).blockingFirst();
                 if (g != null && g.getMediaItems() != null) {
-                    items.addAll(g.getMediaItems());
+                    for (MediaItem i : g.getMediaItems()) {
+                        if (!i.isShorts()) {
+                            items.add(i);
+                        }
+                    }
                 }
                 break;
             }
@@ -171,7 +196,7 @@ public class NebulaDataProvider extends ContentProvider {
             rows.add(new Object[]{
                     id++, vid, i.getTitle(), i.getAuthor(), info != null ? info.toString() : "",
                     i.getCardImageUrl(), i.getPercentWatched(), i.getDurationMs(), i.isLive() ? 1 : 0,
-                    "https://www.youtube.com/watch?v=" + vid
+                    "https://www.youtube.com/watch?v=" + vid, i.isUpcoming() ? 1 : 0
             });
             if (rows.size() >= MAX) {
                 break;
