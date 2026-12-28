@@ -52,6 +52,7 @@ public class NebulaRail extends LinearLayout {
     private final int mCollapsedW;
     private final int mExpandedW;
     private boolean mExpanded;
+    private TextView mLogoWord;
     private final Runnable mPreview = this::runPreview;
     private int mPending = -1;
 
@@ -64,7 +65,35 @@ public class NebulaRail extends LinearLayout {
         setClipChildren(false);
         setClipToPadding(false);
         setBackgroundResource(R.drawable.nebula_rail_collapsed);
-        setPadding(dp(14), dp(86), 0, dp(16));
+        setPadding(dp(14), dp(24), 0, dp(16));
+
+        // The Nebula YouTube logo at the top: the tile alone when narrow, with the name when wide
+        LinearLayout logo = new LinearLayout(context);
+        logo.setOrientation(HORIZONTAL);
+        logo.setGravity(Gravity.CENTER_VERTICAL);
+        logo.setPadding(dp(8), 0, 0, 0);
+        ImageView mark = new ImageView(context);
+        int markRes = getResources().getIdentifier("nebula_yt_mark", "drawable", context.getPackageName());
+        if (markRes != 0) {
+            mark.setImageResource(markRes);
+        }
+        logo.addView(mark, new LayoutParams(dp(40), dp(40)));
+        TextView word = new TextView(context);
+        word.setTag("label");
+        android.text.SpannableString name = new android.text.SpannableString("Nebula YouTube");
+        name.setSpan(new android.text.style.ForegroundColorSpan(ContextCompat.getColor(context, R.color.nebula_accent)), 7, 14, 0);
+        word.setText(name);
+        word.setTextColor(ContextCompat.getColor(context, R.color.nebula_text));
+        word.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        word.setTypeface(NebulaHero.font(context, R.font.nebula_manrope_heavy));
+        word.setSingleLine(true);
+        LayoutParams wl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        wl.setMarginStart(dp(12));
+        logo.addView(word, wl);
+        mLogoWord = word;
+        LayoutParams ll = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ll.bottomMargin = dp(22);
+        addView(logo, ll);
 
         mScroll = new ScrollView(context);
         mScroll.setVerticalScrollBarEnabled(false);
@@ -155,6 +184,9 @@ public class NebulaRail extends LinearLayout {
         if (lp != null) {
             lp.width = expanded ? mExpandedW : mCollapsedW;
             setLayoutParams(lp);
+        }
+        if (mLogoWord != null) {
+            mLogoWord.setVisibility(expanded ? VISIBLE : GONE);
         }
         for (int i = 0; i < mList.getChildCount(); i++) {
             View label = mList.getChildAt(i).findViewWithTag("label");
