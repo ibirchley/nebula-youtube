@@ -70,4 +70,4 @@ jobs:
         if: steps.apply.outputs.changed == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run nebula.yml --ref master
+        run: gh workflow run nebula.yml --ref master --repo "${{ github.repository }}"
