@@ -47,11 +47,15 @@ jobs:
           fi
           echo "SmartTube ${OLD:0:7} -> ${NEW:0:7}:"
           git log --oneline "$OLD..$NEW" | head -50
-          git diff --binary "$OLD" "$NEW" -- . ':(exclude).github/workflows' > /tmp/upstream.patch
+          # SmartTube's sub-libraries (git submodules) are not patched: we simply take SmartTube's version.
+          SUBS=$(git ls-tree -r "$NEW" | awk '$2=="commit"{print $4}')
+          EXCL=""
+          for p in $SUBS; do EXCL="$EXCL :(exclude)$p"; done
+          git diff --binary "$OLD" "$NEW" -- . ':(exclude).github/workflows' $EXCL > /tmp/upstream.patch
           if [ -s /tmp/upstream.patch ]; then
-            if ! git apply --3way --index /tmp/upstream.patch; then
-              echo "::error::SmartTube changed the same code as the Nebula changes, so this update needs a person. Nothing was published. Files that clash:"
-              git diff --name-only --diff-filter=U || true
+            if ! git apply --3way --index /tmp/upstream.patch 2> /tmp/apply.log; then
+              cat /tmp/apply.log
+              echo "::error::SmartTube changed the same code as the Nebula changes, so this update needs a person. Nothing was published. Files that clash: $(grep -oE "patch failed: [^:]+" /tmp/apply.log | sed 's/patch failed: //' | sort -u | tr '\n' ' ')"
               exit 1
             fi
             if git diff --cached --name-only | xargs -r grep -l '^<<<<<<< ' 2>/dev/null; then
@@ -59,6 +63,9 @@ jobs:
               exit 1
             fi
           fi
+          for p in $SUBS; do
+            git update-index --add --cacheinfo "160000,$(git rev-parse "$NEW:$p"),$p"
+          done
           echo "$NEW" > .nebula/upstream-sha
           git add .nebula/upstream-sha
           git -c user.name="nebula-sync" -c user.email="nebula-sync@users.noreply.github.com" \
