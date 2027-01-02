@@ -271,6 +271,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                     return true;
                 }
 
+                // NEBULA: karaoke songs sent by Nebula TV
+                com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.fromIntent(intent, videoId);
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito);

@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
  * content://uk.nebula.youtube.data/home      YouTube's recommendations
  * content://uk.nebula.youtube.data/live      live streams and premieres from the channels you subscribe to
  * content://uk.nebula.youtube.data/search?q= search results
+ * content://uk.nebula.youtube.data/karaoke   how the last karaoke song went (see NebulaKaraoke)
  * Only Nebula TV (tv.nebula.app and its Lite build) and this app may read it.
  * Each row has a "url" that opens the video in Nebula YouTube.
  */
@@ -73,6 +74,12 @@ public class NebulaDataProvider extends ContentProvider {
         String what = uri.getLastPathSegment();
         if (what == null) {
             return cursor;
+        }
+        if ("karaoke".equals(what)) {
+            // NEBULA: how the last karaoke song went (never cached)
+            MatrixCursor k = new MatrixCursor(new String[]{"_id", "video_id", "ended", "position_ms", "duration_ms", "time"});
+            k.addRow(NebulaKaraoke.state());
+            return k;
         }
         String q = uri.getQueryParameter("q");
         String key = what + "|" + (q == null ? "" : q);

@@ -101,6 +101,14 @@ public class SponsorBlockController extends BasePlayerController {
         }
 
         boolean enabled = getSponsorBlockData().isSponsorBlockEnabled() && checkVideo(item) && !isChannelExcluded(item.channelId);
+        // NEBULA: karaoke songs always skip the talking bits
+        if (com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.is(item)) {
+            enabled = true;
+            String banner = com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.takeBanner(item);
+            if (banner != null) {
+                MessageHelpers.showLongMessage(getContext(), banner);
+            }
+        }
         getPlayer().setButtonState(R.id.action_content_block, enabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
 
         if (enabled) {
@@ -112,6 +120,9 @@ public class SponsorBlockController extends BasePlayerController {
     public void onMetadata(MediaItemMetadata metadata) {
         // Disable sponsor for the live streams.
         // Fix when using remote control.
+        if (com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.is(getVideo())) {
+            return; // NEBULA: karaoke song, keep skipping
+        }
         if (!getSponsorBlockData().isSponsorBlockEnabled() || !checkVideo(getVideo())) {
             disposeActions();
         } else if (isChannelExcluded(metadata.getChannelId())) { // got channel id. check the exclusions
@@ -167,16 +178,21 @@ public class SponsorBlockController extends BasePlayerController {
     }
 
     private void updateSponsorSegmentsAndWatch(Video item) {
-        if (item == null || item.videoId == null || item.isLive || getSponsorBlockData().getEnabledCategories().isEmpty()) {
+        boolean karaoke = com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.is(item);
+        java.util.Set<String> categories = karaoke ? new java.util.HashSet<>(getSponsorBlockData().getEnabledCategories()) : getSponsorBlockData().getEnabledCategories();
+        if (karaoke) {
+            categories.addAll(com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.categories());
+        }
+        if (item == null || item.videoId == null || item.isLive || categories.isEmpty()) {
             mActiveSegments = mOriginalSegments = null;
             mCachedSegmentsAction = null;
             return;
         }
 
-        if (!Helpers.equals(mVideoId, item.videoId) || mCachedSegmentsAction == null) {
+        if (!Helpers.equals(mVideoId, item.videoId) || mCachedSegmentsAction == null || karaoke) {
             // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Schedulers.io()
             // Because Schedulers.io() reuses blocked threads in RxJava 2: https://github.com/ReactiveX/RxJava/issues/6542
-            mCachedSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().getEnabledCategories())
+            mCachedSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, categories)
                     .cache();
             mVideoId = item.videoId;
         }
@@ -202,7 +218,7 @@ public class SponsorBlockController extends BasePlayerController {
         if (getSponsorBlockData().isColorMarkersEnabled()) {
             getPlayer().setSeekBarSegments(toSeekBarSegments(segments));
         }
-        if (getSponsorBlockData().isActionsEnabled()) {
+        if (getSponsorBlockData().isActionsEnabled() || com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.is(getVideo())) {
             // Warn. Try to not access player object here.
             // Or you'll get "Player is accessed on the wrong thread" error.
             return RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
@@ -355,7 +371,7 @@ public class SponsorBlockController extends BasePlayerController {
         List<SponsorSegment> foundSegment = null;
 
         for (SponsorSegment segment : segments) {
-            int action = getSponsorBlockData().getAction(segment.getCategory());
+            int action = com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.action(getVideo(), segment.getCategory(), getSponsorBlockData().getAction(segment.getCategory()));
             boolean isSkipAction = action == SponsorBlockData.ACTION_SKIP_ONLY ||
                     action == SponsorBlockData.ACTION_SKIP_WITH_TOAST;
             if (foundSegment == null) {
@@ -390,7 +406,7 @@ public class SponsorBlockController extends BasePlayerController {
         Integer resId = getSponsorBlockData().getLocalizedRes(lastSegment.getCategory());
         String skipMessage = resId != null ? getContext().getString(resId) : lastSegment.getCategory();
 
-        int type = getSponsorBlockData().getAction(lastSegment.getCategory());
+        int type = com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.action(getVideo(), lastSegment.getCategory(), getSponsorBlockData().getAction(lastSegment.getCategory()));
 
         long skipPosMs = lastSegment.getEndMs();
         // Fix infinite skip loop by ignoring short segments. TextureView has a seek bug.

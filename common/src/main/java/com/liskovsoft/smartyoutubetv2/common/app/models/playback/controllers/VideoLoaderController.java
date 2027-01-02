@@ -176,6 +176,9 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
+        // NEBULA: tell Nebula TV the karaoke song played to the end
+        com.liskovsoft.smartyoutubetv2.common.nebula.NebulaKaraoke.ended(getVideo(), getPlayer().getPositionMs(), getPlayer().getDurationMs());
+
         // Stop the playback if the user is browsing options or reading comments
         int playbackMode = getPlaybackMode();
         if (getAppDialogPresenter().isDialogShown() && !getAppDialogPresenter().isOverlay() && playbackMode != PlayerConstants.PLAYBACK_MODE_ONE) {
